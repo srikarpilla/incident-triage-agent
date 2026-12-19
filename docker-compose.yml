@@ -1,0 +1,13 @@
+services:
+  eval:
+    build: .
+    command: python -m evals.run_eval
+  tests:
+    build: .
+    command: python -m pytest -q
+  triage:
+    build: .
+    stdin_open: true
+    tty: true
+    command: python -m agent.cli --file data/sample_incident.json
+    profiles: ["manual"]

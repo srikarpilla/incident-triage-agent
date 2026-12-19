@@ -1,0 +1,6 @@
+[12:01:44] npm install ... done
+[12:02:10] running unit tests
+[12:02:31] FAIL tests/refund.test.js
+[12:02:31]   TypeError: Cannot read properties of null (reading 'amount')
+[12:02:32] 1 test suite failed, 41 passed
+[12:02:32] exit code 1

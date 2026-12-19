@@ -1,0 +1,4 @@
+[16:05:00] running integration tests
+[16:05:44] FAIL test_search_ranking: connection refused on localhost:9200
+[16:05:44] FAIL test_search_ranking passed on rerun 2 of 3
+[16:05:50] exit code 1

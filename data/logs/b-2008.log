@@ -1,0 +1,3 @@
+[11:30:00] yarn build
+[11:30:48] ERROR in src/Checkout.tsx(54,12): TS2322 Type 'string' is not assignable to type 'number'
+[11:30:48] build failed

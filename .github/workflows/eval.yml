@@ -1,0 +1,28 @@
+name: tests-and-evals
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit and integration tests
+        run: python -m pytest tests -q
+      - name: Golden dataset eval (fails on regressions)
+        run: python -m evals.run_eval
+      - name: Model swap check (information only)
+        run: python -m evals.run_eval --model rules-v2 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: evals/results/

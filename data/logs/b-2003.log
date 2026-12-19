@@ -1,0 +1,3 @@
+[14:40:11] compiling module inventory
+[14:40:19] error: cannot find symbol StockLevel in StockService.java:88
+[14:40:19] build failed with 1 error

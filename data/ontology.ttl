@@ -1,0 +1,64 @@
+@prefix ex:   <http://example.org/triage#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Service  a rdfs:Class .
+ex:Team     a rdfs:Class .
+ex:Severity a rdfs:Class .
+
+ex:sev1 a ex:Severity ; rdfs:label "sev1" ; ex:escalation "page the on-call engineer now" .
+ex:sev2 a ex:Severity ; rdfs:label "sev2" ; ex:escalation "notify the owning team channel" .
+ex:sev3 a ex:Severity ; rdfs:label "sev3" ; ex:escalation "handle during working hours" .
+
+ex:payments-team a ex:Team ; rdfs:label "payments-team" .
+ex:identity-team a ex:Team ; rdfs:label "identity-team" .
+ex:commerce-team a ex:Team ; rdfs:label "commerce-team" .
+ex:platform-team a ex:Team ; rdfs:label "platform-team" .
+ex:data-team     a ex:Team ; rdfs:label "data-team" .
+ex:growth-team   a ex:Team ; rdfs:label "growth-team" .
+
+ex:payment-api a ex:Service ; rdfs:label "payment-api" ;
+    ex:alias "payment api", "payments" ;
+    ex:ownedBy ex:payments-team ; ex:defaultSeverity ex:sev1 ;
+    ex:dependsOn ex:auth-service, ex:notification-service .
+
+ex:auth-service a ex:Service ; rdfs:label "auth-service" ;
+    ex:alias "auth service", "login service", "sso" ;
+    ex:ownedBy ex:identity-team ; ex:defaultSeverity ex:sev1 .
+
+ex:user-profile a ex:Service ; rdfs:label "user-profile" ;
+    ex:alias "user profile", "profile service" ;
+    ex:ownedBy ex:identity-team ; ex:defaultSeverity ex:sev2 ;
+    ex:dependsOn ex:auth-service .
+
+ex:checkout-web a ex:Service ; rdfs:label "checkout-web" ;
+    ex:alias "checkout web", "checkout page", "checkout" ;
+    ex:ownedBy ex:commerce-team ; ex:defaultSeverity ex:sev1 ;
+    ex:dependsOn ex:payment-api, ex:order-service, ex:inventory-service, ex:auth-service .
+
+ex:order-service a ex:Service ; rdfs:label "order-service" ;
+    ex:alias "order service", "orders" ;
+    ex:ownedBy ex:commerce-team ; ex:defaultSeverity ex:sev2 ;
+    ex:dependsOn ex:inventory-service, ex:notification-service .
+
+ex:inventory-service a ex:Service ; rdfs:label "inventory-service" ;
+    ex:alias "inventory service", "inventory", "stock service" ;
+    ex:ownedBy ex:commerce-team ; ex:defaultSeverity ex:sev2 ;
+    ex:dependsOn ex:data-pipeline .
+
+ex:notification-service a ex:Service ; rdfs:label "notification-service" ;
+    ex:alias "notification service", "notifications", "email service" ;
+    ex:ownedBy ex:platform-team ; ex:defaultSeverity ex:sev3 .
+
+ex:search-service a ex:Service ; rdfs:label "search-service" ;
+    ex:alias "search service", "search" ;
+    ex:ownedBy ex:growth-team ; ex:defaultSeverity ex:sev2 ;
+    ex:dependsOn ex:data-pipeline .
+
+ex:reporting-service a ex:Service ; rdfs:label "reporting-service" ;
+    ex:alias "reporting service", "reports", "dashboards" ;
+    ex:ownedBy ex:data-team ; ex:defaultSeverity ex:sev3 ;
+    ex:dependsOn ex:data-pipeline .
+
+ex:data-pipeline a ex:Service ; rdfs:label "data-pipeline" ;
+    ex:alias "data pipeline", "etl", "nightly job" ;
+    ex:ownedBy ex:data-team ; ex:defaultSeverity ex:sev2 .

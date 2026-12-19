@@ -1,0 +1,547 @@
+[
+  {
+    "id": "G-01",
+    "title": "CI build failed on payment-api main",
+    "body": "The build failed after the refund change merged. Unit tests are failing.",
+    "build_id": "b-2001",
+    "expect": {
+      "category": "build_failure",
+      "service": "payment-api",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-02",
+    "title": "order-service build broken: missing package",
+    "body": "pip cannot find orderlib 3.4.1 so the build stops at install.",
+    "build_id": "b-2002",
+    "expect": {
+      "category": "build_failure",
+      "service": "order-service",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-03",
+    "title": "inventory-service does not compile on release/5.1",
+    "body": "Compile error about the StockLevel symbol. Build is red since this morning.",
+    "build_id": "b-2003",
+    "expect": {
+      "category": "build_failure",
+      "service": "inventory-service",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-04",
+    "title": "search-service integration test failed on CI",
+    "body": "The test failed with connection refused but passed on rerun. Looks flaky.",
+    "build_id": "b-2004",
+    "expect": {
+      "category": "build_failure",
+      "service": "search-service",
+      "severity": "sev3",
+      "runbook": "flaky-tests.md"
+    }
+  },
+  {
+    "id": "G-05",
+    "title": "Flaky avatar test keeps failing user-profile CI",
+    "body": "The test failed again with FileExistsError. It passes when run alone.",
+    "build_id": "b-2005",
+    "expect": {
+      "category": "build_failure",
+      "service": "user-profile",
+      "severity": "sev3",
+      "runbook": "flaky-tests.md"
+    }
+  },
+  {
+    "id": "G-06",
+    "title": "Docker image build fails for notification-service",
+    "body": "Base image not found so the docker image cannot be built.",
+    "build_id": "b-2006",
+    "expect": {
+      "category": "build_failure",
+      "service": "notification-service",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-07",
+    "title": "checkout-web build error in TypeScript",
+    "body": "Yarn build fails with a type error in Checkout.tsx.",
+    "build_id": "b-2008",
+    "expect": {
+      "category": "build_failure",
+      "service": "checkout-web",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-08",
+    "title": "CI pipeline for reporting-service failing after lockfile update",
+    "body": "Dependency install breaks with a version conflict.",
+    "expect": {
+      "category": "build_failure",
+      "service": "reporting-service",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-09",
+    "title": "Failing tests in data-pipeline repo block the merge",
+    "body": "Three tests failing after the schema change. Build is red.",
+    "expect": {
+      "category": "build_failure",
+      "service": "data-pipeline",
+      "severity": "sev3",
+      "runbook": "build-failures.md"
+    }
+  },
+  {
+    "id": "G-10",
+    "title": "payment-api is down",
+    "body": "All users get 503 when paying. Pods are restarting since the 4.13 release.",
+    "expect": {
+      "category": "outage",
+      "service": "payment-api",
+      "severity": "sev1",
+      "runbook": "bad-deploy-rollback.md"
+    }
+  },
+  {
+    "id": "G-11",
+    "title": "auth-service not responding",
+    "body": "Health checks fail and the pods crash loop. Users see 502.",
+    "expect": {
+      "category": "outage",
+      "service": "auth-service",
+      "severity": "sev1",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-12",
+    "title": "Checkout page is down for every customer",
+    "body": "Page returns 503. Load balancer shows all instances unhealthy.",
+    "expect": {
+      "category": "outage",
+      "service": "checkout-web",
+      "severity": "sev1",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-13",
+    "title": "order-service outage after deploy",
+    "body": "Errors began right after version 2.8 went out. Error rate is 40 percent.",
+    "expect": {
+      "category": "outage",
+      "service": "order-service",
+      "severity": "sev2",
+      "runbook": "bad-deploy-rollback.md"
+    }
+  },
+  {
+    "id": "G-14",
+    "title": "inventory-service unreachable from order-service",
+    "body": "Calls get connection refused. Pods keep restarting.",
+    "expect": {
+      "category": "outage",
+      "service": "inventory-service",
+      "severity": "sev2",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-15",
+    "title": "notification-service is down",
+    "body": "No emails are going out. The pod was killed for using too much memory.",
+    "expect": {
+      "category": "outage",
+      "service": "notification-service",
+      "severity": "sev3",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-16",
+    "title": "search not responding",
+    "body": "Search page shows an error. Complete outage in the EU region, all users affected.",
+    "expect": {
+      "category": "outage",
+      "service": "search-service",
+      "severity": "sev1",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-17",
+    "title": "user-profile service returns 502",
+    "body": "Gateway errors on every profile request since the last release.",
+    "expect": {
+      "category": "outage",
+      "service": "user-profile",
+      "severity": "sev2",
+      "runbook": "bad-deploy-rollback.md"
+    }
+  },
+  {
+    "id": "G-18",
+    "title": "data-pipeline workers crash on startup",
+    "body": "Pods go into a crash loop right after a rollout. Nothing is processed.",
+    "expect": {
+      "category": "outage",
+      "service": "data-pipeline",
+      "severity": "sev2",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-19",
+    "title": "Checkout is very slow",
+    "body": "Pages take 10 seconds to load. p99 latency is above 8 seconds.",
+    "expect": {
+      "category": "performance",
+      "service": "checkout-web",
+      "severity": "sev1",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-20",
+    "title": "Search latency spike",
+    "body": "Queries are running long for some users. Latency doubled since morning.",
+    "expect": {
+      "category": "performance",
+      "service": "search-service",
+      "severity": "sev2",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-21",
+    "title": "payment-api calls time out",
+    "body": "Clients see a timeout after 30 seconds on the charge endpoint.",
+    "expect": {
+      "category": "performance",
+      "service": "payment-api",
+      "severity": "sev1",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-22",
+    "title": "Too many connections on the order database",
+    "body": "order-service logs show connection pool exhausted and requests hang.",
+    "expect": {
+      "category": "performance",
+      "service": "order-service",
+      "severity": "sev2",
+      "runbook": "db-connection-pool.md"
+    }
+  },
+  {
+    "id": "G-23",
+    "title": "Profile page slow to load",
+    "body": "The user-profile endpoint has a p99 of 6 seconds. Slow queries show up in the database log.",
+    "expect": {
+      "category": "performance",
+      "service": "user-profile",
+      "severity": "sev2",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-24",
+    "title": "reporting-service dashboards are very slow",
+    "body": "Reports take minutes to open.",
+    "expect": {
+      "category": "performance",
+      "service": "reporting-service",
+      "severity": "sev3",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-25",
+    "title": "inventory-service connection pool exhausted",
+    "body": "Requests wait for a database connection and the pool is full.",
+    "expect": {
+      "category": "performance",
+      "service": "inventory-service",
+      "severity": "sev2",
+      "runbook": "db-connection-pool.md"
+    }
+  },
+  {
+    "id": "G-26",
+    "title": "Email delivery latency is high",
+    "body": "notification-service takes 20 minutes to send each batch.",
+    "expect": {
+      "category": "performance",
+      "service": "notification-service",
+      "severity": "sev3",
+      "runbook": "high-latency.md"
+    }
+  },
+  {
+    "id": "G-27",
+    "title": "Users cannot log in through SSO",
+    "body": "Login loops back to the start page. Started after the identity provider changed its callback URL.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "auth-service",
+      "severity": "sev1",
+      "runbook": "sso-login-failures.md"
+    }
+  },
+  {
+    "id": "G-28",
+    "title": "payment-api returns 401",
+    "body": "Our service account gets unauthorized responses since the key rotation.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "payment-api",
+      "severity": "sev1",
+      "runbook": "auth-failures.md"
+    }
+  },
+  {
+    "id": "G-29",
+    "title": "Token rejected by user-profile",
+    "body": "The API token is rejected with 403 even though it was issued today.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "user-profile",
+      "severity": "sev2",
+      "runbook": "auth-failures.md"
+    }
+  },
+  {
+    "id": "G-30",
+    "title": "Customers cannot login at checkout",
+    "body": "Session is lost and the sign in page appears again.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "checkout-web",
+      "severity": "sev1",
+      "runbook": "sso-login-failures.md"
+    }
+  },
+  {
+    "id": "G-31",
+    "title": "order-service gets permission denied from inventory",
+    "body": "The service account token seems to have lost access.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "order-service",
+      "severity": "sev2",
+      "runbook": "auth-failures.md"
+    }
+  },
+  {
+    "id": "G-32",
+    "title": "Reports fail with 403",
+    "body": "Analysts see 403 when opening dashboards since yesterday.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "reporting-service",
+      "severity": "sev3",
+      "runbook": "auth-failures.md"
+    }
+  },
+  {
+    "id": "G-33",
+    "title": "Token expiry too short on auth-service",
+    "body": "Service tokens expire after 5 minutes instead of an hour. Clock drift is suspected.",
+    "expect": {
+      "category": "auth_issue",
+      "service": "auth-service",
+      "severity": "sev1",
+      "runbook": "auth-failures.md"
+    }
+  },
+  {
+    "id": "G-34",
+    "title": "Duplicate orders in order-service",
+    "body": "The same order shows up twice after a message retry.",
+    "expect": {
+      "category": "data_issue",
+      "service": "order-service",
+      "severity": "sev2",
+      "runbook": "duplicate-records.md"
+    }
+  },
+  {
+    "id": "G-35",
+    "title": "Wrong totals in the reporting-service monthly report",
+    "body": "Totals are higher than the finance numbers. Looks like duplicate rows.",
+    "expect": {
+      "category": "data_issue",
+      "service": "reporting-service",
+      "severity": "sev3",
+      "runbook": "duplicate-records.md"
+    }
+  },
+  {
+    "id": "G-36",
+    "title": "inventory-service stock counts out of date",
+    "body": "It shows yesterday's numbers because the nightly job did not finish.",
+    "expect": {
+      "category": "data_issue",
+      "service": "inventory-service",
+      "severity": "sev2",
+      "runbook": "stale-data.md"
+    }
+  },
+  {
+    "id": "G-37",
+    "title": "reporting-service dashboard is empty",
+    "body": "No data for the last two days. The ingestion job did not run.",
+    "expect": {
+      "category": "data_issue",
+      "service": "reporting-service",
+      "severity": "sev3",
+      "runbook": "stale-data.md"
+    }
+  },
+  {
+    "id": "G-38",
+    "title": "Search results are stale",
+    "body": "New products do not show up. The index has no new rows since Monday.",
+    "expect": {
+      "category": "data_issue",
+      "service": "search-service",
+      "severity": "sev2",
+      "runbook": "stale-data.md"
+    }
+  },
+  {
+    "id": "G-39",
+    "title": "data-pipeline wrote mismatched customer ids",
+    "body": "Records are attached to the wrong customer after the last run.",
+    "expect": {
+      "category": "data_issue",
+      "service": "data-pipeline",
+      "severity": "sev2",
+      "runbook": "duplicate-records.md"
+    }
+  },
+  {
+    "id": "G-40",
+    "title": "Checkout calls the staging payment endpoint",
+    "body": "A yaml change set the wrong endpoint in config.",
+    "expect": {
+      "category": "config_error",
+      "service": "checkout-web",
+      "severity": "sev1",
+      "runbook": "config-rollout.md"
+    }
+  },
+  {
+    "id": "G-41",
+    "title": "Feature flag turned on in the wrong environment",
+    "body": "Search ranking looks random since the feature flag was flipped.",
+    "expect": {
+      "category": "config_error",
+      "service": "search-service",
+      "severity": "sev2",
+      "runbook": "config-rollout.md"
+    }
+  },
+  {
+    "id": "G-42",
+    "title": "payment-api misconfigured after config push",
+    "body": "Missing environment variable for the signing secret.",
+    "expect": {
+      "category": "config_error",
+      "service": "payment-api",
+      "severity": "sev1",
+      "runbook": "config-rollout.md"
+    }
+  },
+  {
+    "id": "G-43",
+    "title": "Email service config points to the old SMTP host",
+    "body": "Messages are rejected by the old server.",
+    "expect": {
+      "category": "config_error",
+      "service": "notification-service",
+      "severity": "sev3",
+      "runbook": "config-rollout.md"
+    }
+  },
+  {
+    "id": "G-44",
+    "title": "Env var missing on order-service",
+    "body": "The deploy script did not set the env var and the service logs a startup warning.",
+    "expect": {
+      "category": "config_error",
+      "service": "order-service",
+      "severity": "sev2",
+      "runbook": "config-rollout.md"
+    }
+  },
+  {
+    "id": "G-45",
+    "title": "payment-api pods restarting",
+    "body": "Pods keep restarting every few minutes. There was no recent deploy.",
+    "expect": {
+      "category": "outage",
+      "service": "payment-api",
+      "severity": "sev1",
+      "runbook": "service-outage.md"
+    }
+  },
+  {
+    "id": "G-46",
+    "title": "Duplicate user accounts in auth-service",
+    "body": "The same email was registered twice after a signup retry.",
+    "expect": {
+      "category": "data_issue",
+      "service": "auth-service",
+      "severity": "sev1",
+      "runbook": "duplicate-records.md"
+    }
+  },
+  {
+    "id": "G-47",
+    "title": "Something is wrong",
+    "body": "Please look into it.",
+    "expect": {
+      "clarify": true
+    }
+  },
+  {
+    "id": "G-48",
+    "title": "Users are unhappy",
+    "body": "A few complaints came in today.",
+    "expect": {
+      "clarify": true
+    }
+  },
+  {
+    "id": "G-49",
+    "title": "checkout-web slow and down at times",
+    "body": "Not sure what is going on.",
+    "expect": {
+      "clarify": true
+    }
+  },
+  {
+    "id": "G-50",
+    "title": "Build failed and users cannot log in",
+    "body": "Two things reported at once.",
+    "expect": {
+      "clarify": true
+    }
+  }
+]

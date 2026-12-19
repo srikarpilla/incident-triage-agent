@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident triage agent</title>
+<meta name="description" content="A LangGraph agent that triages incidents using three MCP servers, a runbook index and a service ontology. A person approves before anything is written.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f2f4f6;
+  --surface: #ffffff;
+  --ink: #16222c;
+  --muted: #57677a;
+  --line: #d3dae1;
+  --action: #1d4fa8;
+  --action-dark: #163f86;
+  --hold: #8a5a00;
+  --hold-bg: #fdf4e0;
+  --good: #2e6b4b;
+  --bad: #b3261e;
+  --sev1: #b3261e;
+  --sev2: #a85f00;
+  --sev3: #2e6b4b;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+a { color: var(--action); }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #7aa7ee; outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  padding: 18px 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+header .meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--muted); }
+
+main { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 40px;
+  max-width: 1180px; margin: 0 auto; padding: 32px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; gap: 28px; padding: 20px 16px 40px; } header { padding: 16px; } }
+
+h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.lede { margin: 0 0 20px; color: var(--muted); font-size: 15px; max-width: 62ch; }
+
+form { display: grid; gap: 16px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+label small { font-weight: 400; color: var(--muted); }
+input, textarea { width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid #aab5c0; border-radius: 4px; }
+textarea { min-height: 110px; resize: vertical; }
+input:hover, textarea:hover { border-color: #7d8b99; }
+
+.primary { padding: 11px 18px; background: var(--action); color: #fff; border: 0; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.primary:hover { background: var(--action-dark); }
+.primary:disabled, .secondary:disabled { opacity: .55; cursor: progress; }
+.secondary { padding: 11px 18px; background: var(--surface); border: 1px solid #aab5c0; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.secondary:hover { border-color: var(--ink); }
+
+.examples { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.examples h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.examples ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.examples button { width: 100%; text-align: left; padding: 8px 10px; background: none; border: 0; border-radius: 4px; color: var(--action); cursor: pointer; font-size: 15px; }
+.examples button:hover { background: #e4ebf6; }
+
+/* the rail of phases */
+.rail { list-style: none; margin: 0; padding: 0; }
+.phase { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 0 14px; padding-bottom: 26px; }
+.phase:last-child { padding-bottom: 0; }
+.phase::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.phase:last-child::before { display: none; }
+.marker { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.phase.done .marker { background: var(--ink); border-color: var(--ink); color: #fff; }
+.phase.hold .marker { background: var(--hold-bg); border-color: var(--hold); color: var(--hold); }
+.phase.stop .marker { background: var(--bad); border-color: var(--bad); color: #fff; }
+.phase.idle h3 { color: var(--muted); font-weight: 500; }
+.phase h3 { margin: 2px 0 8px; font-size: 16px; font-weight: 600; }
+.phase p { margin: 0 0 8px; }
+.phase .note { color: var(--muted); font-size: 15px; margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.chip { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 14px; }
+.chip b { font-weight: 600; }
+.chip.sev1 { background: var(--sev1); border-color: var(--sev1); color: #fff; }
+.chip.sev2 { background: var(--sev2); border-color: var(--sev2); color: #fff; }
+.chip.sev3 { background: var(--sev3); border-color: var(--sev3); color: #fff; }
+
+.facts { display: grid; gap: 14px; }
+.facts h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-family: var(--mono); font-size: 13.5px; }
+.calls li { display: flex; gap: 10px; align-items: baseline; }
+.calls .server { color: var(--muted); min-width: 4.5em; }
+.calls .ok { color: var(--good); margin-left: auto; }
+.calls .fail { color: var(--bad); margin-left: auto; font-weight: 500; }
+.calls li { max-width: 440px; }
+
+.matches { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.match { display: grid; grid-template-columns: 1fr 72px; gap: 4px 12px; align-items: center; font-size: 15px; }
+.match .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.match .bar i { display: block; height: 100%; background: var(--action); }
+.match .file { grid-column: 1 / -1; font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
+
+.draft { margin: 0 0 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  font: 13.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 72ch; }
+.gate { padding: 14px 16px; border: 1px solid var(--hold); background: var(--hold-bg); border-radius: 4px; margin-bottom: 12px; max-width: 72ch; }
+.gate strong { display: block; margin-bottom: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.outcome { margin: 0 0 12px; font-weight: 600; }
+.outcome.posted { color: var(--good); }
+.outcome.rejected { color: var(--muted); }
+
+.empty { color: var(--muted); }
+.empty .rail { margin-top: 20px; }
+.error { padding: 12px 14px; border: 1px solid var(--bad); border-radius: 4px; background: #fdeceb; margin-bottom: 20px; max-width: 72ch; }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 0 32px 40px; color: var(--muted); font-size: 14px; }
+footer p { max-width: 80ch; margin: 0; }
+@media (max-width: 860px) { footer { padding: 0 16px 32px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Incident triage agent</h1>
+  <div class="meta">
+    <span id="about">Checking the evaluation results…</span>
+    <a id="source" href="#">Source code</a>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="report-title">
+    <h2 id="report-title">Report an incident</h2>
+    <p class="lede">Describe what is going wrong. The agent will work out what kind of problem it is and suggest what to do next.</p>
+    <form id="form">
+      <label>Title
+        <input id="title" required minlength="3" maxlength="200" placeholder="payment-api is returning 503">
+      </label>
+      <label>Details
+        <textarea id="body" maxlength="2000" placeholder="What do users see? When did it start? Any recent deploys?"></textarea>
+      </label>
+      <label>Build id <small>Optional. Try b-2001 to b-2008.</small>
+        <input id="build" maxlength="20" placeholder="b-2008">
+      </label>
+      <button class="primary" id="run" type="submit">Run triage</button>
+    </form>
+    <div class="examples">
+      <h3>Run an example</h3>
+      <ul id="examples"></ul>
+    </div>
+  </section>
+
+  <section aria-live="polite" aria-labelledby="result-title">
+    <h2 id="result-title">What the agent did</h2>
+    <div id="result"></div>
+  </section>
+</main>
+
+<footer>
+  <p>This demo uses the offline rule-based classifier so results are the same on every run, and all services, issues and builds are made up.
+  Comments you approve are written to a temporary file on the server, not to a real tracker.</p>
+</footer>
+
+<script>
+const GITHUB_URL = "https://github.com/YOUR-USERNAME/incident-triage-agent";
+document.getElementById("source").href = GITHUB_URL;
+
+const SERVER = {
+  search_runbooks: "docs", get_service_info: "docs",
+  search_issues: "tracker", get_issue: "tracker", add_comment: "tracker",
+  get_build_status: "ci", fetch_failure_logs: "ci",
+};
+
+const $ = (id) => document.getElementById(id);
+
+function h(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+function phase(state, mark, title, ...body) {
+  return h("li", { class: "phase " + state },
+    h("div", { class: "marker", "aria-hidden": "true" }, mark),
+    h("div", {}, h("h3", {}, title), body));
+}
+
+const prettyCategory = (c) => (c || "unknown").replace("_", " ");
+
+function classifyPhase(v) {
+  return phase("done", "✓", "Classified the incident",
+    h("div", { class: "chips" },
+      h("span", { class: "chip" }, "Category: ", h("b", {}, prettyCategory(v.category))),
+      h("span", { class: "chip" }, "Service: ", h("b", {}, v.service || "not found")),
+      h("span", { class: "chip sev" + (v.severity || "3").slice(-1) }, v.severity || "no severity"),
+      h("span", { class: "chip" }, "Confidence: ", h("b", {}, Math.round((v.confidence || 0) * 100) + "%"))),
+    v.status === "needs_details" && h("div", { class: "error" }, v.summary));
+}
+
+function contextPhase(v) {
+  const facts = [];
+  facts.push(h("div", {}, h("h4", {}, "Tool calls over MCP"),
+    h("ul", { class: "calls" }, v.trace.map((t) =>
+      h("li", {}, h("span", { class: "server" }, SERVER[t.tool] || "?"), h("span", {}, t.tool),
+        h("span", { class: t.ok ? "ok" : "fail" }, t.ok ? "ok" : "failed"))))));
+
+  if (v.runbooks.length) {
+    facts.push(h("div", {}, h("h4", {}, "Closest runbooks"),
+      h("ul", { class: "matches" }, v.runbooks.map((r) =>
+        h("li", { class: "match" },
+          h("span", {}, r.title),
+          h("span", { class: "bar" }, h("i", { style: "width:" + Math.max(4, Math.round(r.score * 100)) + "%" })),
+          h("span", { class: "file" }, r.source + "  similarity " + r.score.toFixed(2)))))));
+  }
+  const s = v.service_info;
+  if (s) {
+    facts.push(h("div", {}, h("h4", {}, "From the service ontology"),
+      h("p", {}, s.service + " is owned by " + s.team + ". Default severity " + s.default_severity + ": " + s.escalation + "."),
+      h("p", { class: "note" },
+        s.depends_on.length ? "Depends on " + s.depends_on.join(", ") + ". " : "No dependencies. ",
+        s.dependents.length ? "Used by " + s.dependents.join(", ") + "." : "Nothing depends on it.")));
+  }
+  if (v.similar_issue) {
+    facts.push(h("div", {}, h("h4", {}, "Similar past issue"), h("p", {}, v.similar_issue.id + ": " + v.similar_issue.title)));
+  }
+  if (v.build) {
+    facts.push(h("div", {}, h("h4", {}, "Build"),
+      h("p", {}, v.build.build_id + " " + v.build.status + " on " + v.build.branch + " (commit " + v.build.commit + ")")));
+  }
+  if (v.errors.length) {
+    facts.push(h("div", { class: "error" }, "Some tools failed, so the plan is based on partial context: ",
+      v.errors.map((e) => e.tool + " (" + e.type + ")").join(", ")));
+  }
+  return phase("done", "✓", "Gathered context", h("div", { class: "facts" }, facts));
+}
+
+function planPhase(v) {
+  return phase("done", "✓", "Wrote a plan",
+    v.steps.length ? h("ol", { class: "steps" }, v.steps.map((s) => h("li", {}, s)))
+                   : h("p", { class: "note" }, "No steps were found for this incident."));
+}
+
+function approvalPhase(v) {
+  const draft = h("pre", { class: "draft" }, v.draft_comment);
+  if (v.status === "awaiting_approval") {
+    return phase("hold", "!", "Waiting for your approval",
+      h("div", { class: "gate" }, h("strong", {}, "Nothing has been written yet."),
+        "This is the comment the agent wants to post on " + v.incident_id + "."),
+      draft,
+      h("div", { class: "actions" },
+        h("button", { class: "primary", id: "approve", onclick: () => decide(v.thread_id, true) }, "Post comment"),
+        h("button", { class: "secondary", id: "reject", onclick: () => decide(v.thread_id, false) }, "Reject")));
+  }
+  const posted = v.comment_posted === true;
+  return phase(posted ? "done" : "stop", posted ? "✓" : "×", posted ? "Approved and posted" : "Rejected",
+    h("p", { class: "outcome " + (posted ? "posted" : "rejected") }, v.summary), draft);
+}
+
+function idlePhase(title) {
+  return phase("idle", "", title, h("p", { class: "note" }, "Not run."));
+}
+
+function render(v) {
+  const items = [classifyPhase(v)];
+  if (v.status === "needs_details") {
+    items.push(idlePhase("Gather context"), idlePhase("Write a plan"), idlePhase("Ask for approval"));
+  } else {
+    items.push(contextPhase(v), planPhase(v), approvalPhase(v));
+  }
+  $("result").replaceChildren(h("ol", { class: "rail" }, items));
+}
+
+function showEmpty() {
+  const items = [
+    ["Classify", "Decides the category, service, severity and how sure it is."],
+    ["Gather context", "Calls the tracker, docs and CI MCP servers."],
+    ["Write a plan", "Builds steps from the closest runbook and past issues."],
+    ["Ask for approval", "Pauses until you approve. Only then does it post."],
+  ].map(([t, d]) => phase("idle", "", t, h("p", { class: "note" }, d)));
+  $("result").replaceChildren(h("div", { class: "empty" },
+    h("p", { class: "lede" }, "Run an incident on the left, or pick an example. These are the phases you will see filled in."),
+    h("ol", { class: "rail" }, items)));
+}
+
+function showError(message) {
+  $("result").replaceChildren(h("div", { class: "error" }, message));
+}
+
+async function api(path, payload) {
+  const res = await fetch(path, payload
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+    : undefined);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = Array.isArray(data.detail) ? data.detail.map((d) => d.msg).join(", ") : data.detail;
+    throw new Error(detail || "The server returned " + res.status);
+  }
+  return data;
+}
+
+async function runTriage(payload) {
+  $("run").disabled = true;
+  $("result").replaceChildren(h("p", { class: "empty" }, "Running the agent…"));
+  try {
+    render(await api("/api/triage", payload));
+  } catch (err) {
+    showError("The request failed: " + err.message + ". If the server was asleep, wait a few seconds and run it again.");
+  } finally {
+    $("run").disabled = false;
+  }
+}
+
+async function decide(threadId, approve) {
+  for (const id of ["approve", "reject"]) { const b = $(id); if (b) b.disabled = true; }
+  try {
+    render(await api("/api/approve", { thread_id: threadId, approve }));
+  } catch (err) {
+    showError("Could not record your decision: " + err.message);
+  }
+}
+
+$("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const payload = { title: $("title").value.trim(), body: $("body").value.trim() };
+  if ($("build").value.trim()) payload.build_id = $("build").value.trim();
+  runTriage(payload);
+});
+
+async function init() {
+  showEmpty();
+  try {
+    const about = await api("/api/about");
+    $("about").textContent = about.golden_passing + " of " + about.golden_cases + " golden test cases pass on " + about.model;
+    const examples = await api("/api/examples");
+    $("examples").replaceChildren(...examples.map((ex) =>
+      h("li", {}, h("button", { type: "button", onclick: () => {
+        $("title").value = ex.title; $("body").value = ex.body; $("build").value = ex.build_id || "";
+        runTriage({ title: ex.title, body: ex.body, ...(ex.build_id ? { build_id: ex.build_id } : {}) });
+      } }, ex.title))));
+  } catch (err) {
+    $("about").textContent = "The server is not answering yet";
+  }
+}
+init();
+</script>
+</body>
+</html>

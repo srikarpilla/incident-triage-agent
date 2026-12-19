@@ -1,0 +1,12 @@
+mcp>=1.9,<2
+langgraph>=1.0
+langgraph-checkpoint-sqlite>=3.0
+aiosqlite
+rdflib>=7.0
+chromadb>=1.0
+numpy
+httpx
+anthropic
+pytest
+fastapi
+uvicorn

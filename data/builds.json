@@ -1,0 +1,10 @@
+{
+  "b-2001": {"service": "payment-api", "status": "failed", "branch": "main", "commit": "a91f3c2"},
+  "b-2002": {"service": "order-service", "status": "failed", "branch": "main", "commit": "77be10d"},
+  "b-2003": {"service": "inventory-service", "status": "failed", "branch": "release/5.1", "commit": "c03d9a8"},
+  "b-2004": {"service": "search-service", "status": "failed", "branch": "main", "commit": "5e2b71f"},
+  "b-2005": {"service": "user-profile", "status": "failed", "branch": "main", "commit": "1fd8820"},
+  "b-2006": {"service": "notification-service", "status": "failed", "branch": "main", "commit": "9ac4e66"},
+  "b-2007": {"service": "reporting-service", "status": "passed", "branch": "main", "commit": "3b7d0a1"},
+  "b-2008": {"service": "checkout-web", "status": "failed", "branch": "main", "commit": "e8140bd"}
+}
